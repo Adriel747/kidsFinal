@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<!--
+  ===================================================================
+  👉 PEGA EL LINK DE TU GOOGLE APPS SCRIPT EN LA LÍNEA  SCRIPT_URL
+     (busca "SCRIPT_URL" más abajo, al inicio del código JavaScript)
+  ===================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Test – Lessons 15-19 (Do-Does / Whose / Look like)</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2f6fed;--yellow:#ffc93c;--green:#22a06b;--red:#e5484d;--ink:#1f2a44;--paper:#fffdf6;--soft:#eef4ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',sans-serif;color:var(--ink);background:#dfeaff;
+ background-image:radial-gradient(#c9dbff 2px,transparent 2px);background-size:26px 26px}
+header{background:var(--blue);color:#fff;padding:22px 16px 26px;text-align:center;border-bottom:6px solid var(--yellow)}
+header h1{font-family:'Baloo 2';font-size:2.1rem;margin:0;line-height:1.1}
+header p{margin:6px 0 0;font-weight:600;opacity:.95}
+.bar{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);
+ display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;flex-wrap:wrap}
+.bar input{font:inherit;padding:8px 12px;border:2px solid #c8d4ee;border-radius:10px;min-width:220px}
+.timer{font-family:'Baloo 2';font-weight:800;font-size:1.3rem;background:var(--yellow);padding:4px 14px;border-radius:999px}
+.timer.low{background:var(--red);color:#fff}
+.prog{font-weight:800}
+main{max-width:860px;margin:22px auto;padding:0 14px 60px}
+.section{background:var(--paper);border-radius:18px;padding:18px 20px;margin-bottom:22px;box-shadow:0 4px 0 #c5d3f0}
+.section h2{font-family:'Baloo 2';margin:0;color:var(--blue);font-size:1.45rem}
+.instr{background:var(--soft);border-left:5px solid var(--yellow);padding:8px 12px;border-radius:8px;margin:8px 0 14px;font-weight:600}
+.q{padding:12px 4px;border-top:2px dashed #e4e9f5;display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start}
+.q:first-of-type{border-top:none}
+.num{background:var(--blue);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:800;font-size:.9rem}
+.qt{font-weight:700;font-size:1.08rem;margin-bottom:8px}
+.qt.big{font-size:2.6rem;line-height:1}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{border:2px solid #c8d4ee;border-radius:12px;padding:7px 14px;cursor:pointer;background:#fff;font-weight:700;user-select:none}
+.opts input{display:none}
+.opts label:has(input:checked){background:var(--blue);border-color:var(--blue);color:#fff}
+input.txt{width:100%;font:inherit;font-size:1.05rem;padding:9px 12px;border:2px solid #c8d4ee;border-radius:10px;background:#fff}
+input.txt:focus{outline:none;border-color:var(--blue)}
+.fb{margin-top:6px;font-weight:800;font-size:.95rem}
+.q.ok .fb{color:var(--green)} .q.bad .fb{color:var(--red)}
+.q.ok input.txt{border-color:var(--green);background:#ecfbf3}
+.q.bad input.txt{border-color:var(--red);background:#fff0f0}
+.q.ok .opts label:has(input:checked){background:var(--green);border-color:var(--green)}
+.q.bad .opts label:has(input:checked){background:var(--red);border-color:var(--red)}
+.actions{text-align:center}
+button{font-family:'Baloo 2';font-weight:800;font-size:1.25rem;border:none;border-radius:14px;padding:12px 28px;cursor:pointer;
+ background:var(--green);color:#fff;box-shadow:0 4px 0 #157a50;margin:6px}
+button.sec{background:var(--blue);box-shadow:0 4px 0 #1f4fb5}
+button:active{transform:translateY(3px);box-shadow:none}
+#result{display:none;background:#fff;border-radius:18px;padding:20px;text-align:center;margin-bottom:22px;border:4px solid var(--yellow)}
+#result .score{font-family:'Baloo 2';font-size:3rem;font-weight:800;color:var(--blue);line-height:1}
+#result table{margin:12px auto;border-collapse:collapse;font-size:.95rem}
+#result td{padding:3px 10px;border-bottom:1px solid #eee;text-align:left}
+@media print{.bar,.actions{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+ <h1>🏖️ English Test – Lessons 15 to 19</h1>
+ <p>Do / Does…have? · Whose? · my / his / her / their · What does it look like?</p>
+ <p>⏰ 60 minutes · 84 questions</p>
+</header>
+<div class="bar">
+ <input id="name" placeholder="✏️ Write your name here">
+ <span class="prog" id="prog">0 / 84 answered</span>
+ <span class="timer" id="timer">60:00</span>
+</div>
+<main>
+ <div id="result"></div>
+ <div id="exam"></div>
+ <div class="actions">
+  <button id="check">✅ Finish and check my test</button>
+  <button class="sec" id="copy" style="display:none">📋 Copy my results</button>
+ </div>
+</main>
+<script>
+/* ================================================================
+   👉 PEGA AQUÍ EL LINK DE TU APPS SCRIPT (termina en /exec):
+   ================================================================ */
+const SCRIPT_URL = "Phttps://script.google.com/macros/s/AKfycbyKeAcmoc4O1I8Wml0b8PFXJvM2bIr5oh7j2XNNItH1o23pDuvCfRN7dof29hDieAhR/exec";
+/* ================================================================ */
+
+const DATA = [{"title": "Part 1 – Vocabulary: What is it?", "instr": "Look at the picture and choose the correct word.", "qs": [{"t": "mc", "q": "🚲", "o": ["a kite", "a bike", "a skateboard"], "a": "a bike"}, {"t": "mc", "q": "🪁", "o": ["a kite", "a yo-yo", "a soccer ball"], "a": "a kite"}, {"t": "mc", "q": "🛼", "o": ["a robot", "a truck", "inline skates"], "a": "inline skates"}, {"t": "mc", "q": "⚽", "o": ["a soccer ball", "a doll", "a board game"], "a": "a soccer ball"}, {"t": "mc", "q": "🛹", "o": ["a bike", "a skateboard", "a camera"], "a": "a skateboard"}, {"t": "mc", "q": "🪀", "o": ["a truck", "a kite", "a yo-yo"], "a": "a yo-yo"}]}, {"title": "Part 2 – DO or DOES?", "instr": "Choose Do or Does.", "qs": [{"t": "mc", "q": "___ she have a kite?", "o": ["Do", "Does"], "a": "Does"}, {"t": "mc", "q": "___ they have skateboards?", "o": ["Do", "Does"], "a": "Do"}, {"t": "mc", "q": "___ he have a soccer ball?", "o": ["Do", "Does"], "a": "Does"}, {"t": "mc", "q": "___ you have a bike?", "o": ["Do", "Does"], "a": "Do"}, {"t": "mc", "q": "___ it have long ears?", "o": ["Do", "Does"], "a": "Does"}, {"t": "mc", "q": "___ we have inline skates?", "o": ["Do", "Does"], "a": "Do"}, {"t": "mc", "q": "___ your brother have a robot?", "o": ["Do", "Does"], "a": "Does"}, {"t": "mc", "q": "___ the kids have yo-yos?", "o": ["Do", "Does"], "a": "Do"}]}, {"title": "Part 3 – Short answers", "instr": "Look at ✅ or ❌ and write the short answer. Example: Yes, she does. / No, they don't.", "qs": [{"t": "tx", "q": "Does she have a kite? ✅", "a": ["Yes, she does"]}, {"t": "tx", "q": "Do they have inline skates? ❌", "a": ["No, they don't"]}, {"t": "tx", "q": "Does he have a skateboard? ❌", "a": ["No, he doesn't"]}, {"t": "tx", "q": "Do they have soccer balls? ✅", "a": ["Yes, they do"]}, {"t": "tx", "q": "Does she have a bike? ❌", "a": ["No, she doesn't"]}, {"t": "tx", "q": "Does he have a yo-yo? ✅", "a": ["Yes, he does"]}, {"t": "tx", "q": "Does it have a big nose? ✅", "a": ["Yes, it does"]}, {"t": "tx", "q": "Do you have a robot? ❌", "a": ["No, I don't"]}]}, {"title": "Part 4 – Write the question", "instr": "Use Do or Does + have. Write the full question.", "qs": [{"t": "tx", "q": "(he / a skateboard)  →  ______________?   Yes, he does.", "a": ["Does he have a skateboard"]}, {"t": "tx", "q": "(they / kites)  →  ______________?   No, they don't.", "a": ["Do they have kites"]}, {"t": "tx", "q": "(she / a soccer ball)  →  ______________?   Yes, she does.", "a": ["Does she have a soccer ball"]}, {"t": "tx", "q": "(they / inline skates)  →  ______________?   Yes, they do.", "a": ["Do they have inline skates"]}, {"t": "tx", "q": "(she / a bike)  →  ______________?   No, she doesn't.", "a": ["Does she have a bike"]}, {"t": "tx", "q": "(he / a kite)  →  ______________?   No, he doesn't.", "a": ["Does he have a kite"]}]}, {"title": "Part 5 – has, have, don't have, doesn't have", "instr": "Write the correct words. ✅ = has/have   ❌ = don't have / doesn't have", "qs": [{"t": "tx", "q": "She ______ a comic book. ✅", "a": ["has"]}, {"t": "tx", "q": "She ______ a bike. ❌", "a": ["doesn't have"]}, {"t": "tx", "q": "He ______ board games. ❌", "a": ["doesn't have"]}, {"t": "tx", "q": "He ______ a game player. ✅", "a": ["has"]}, {"t": "tx", "q": "They ______ inline skates. ❌", "a": ["don't have"]}, {"t": "tx", "q": "They ______ a kite. ✅", "a": ["have"]}, {"t": "tx", "q": "We ______ a soccer ball. ✅", "a": ["have"]}, {"t": "tx", "q": "My sister ______ a skateboard. ❌", "a": ["doesn't have"]}]}, {"title": "Part 6 – my, your, his, her, its, our, their", "instr": "Choose the correct word.", "qs": [{"t": "mc", "q": "I have a doll. It's ___ doll.", "o": ["my", "your", "his"], "a": "my"}, {"t": "mc", "q": "Tom has a robot. It's ___ robot.", "o": ["her", "his", "their"], "a": "his"}, {"t": "mc", "q": "Anna has a cat. It's ___ cat.", "o": ["her", "his", "its"], "a": "her"}, {"t": "mc", "q": "We have a board game. It's ___ board game.", "o": ["their", "our", "your"], "a": "our"}, {"t": "mc", "q": "Leo and Mia have a soccer ball. It's ___ soccer ball.", "o": ["our", "his", "their"], "a": "their"}, {"t": "mc", "q": "You have a kite. It's ___ kite.", "o": ["my", "your", "her"], "a": "your"}, {"t": "mc", "q": "The dog has a ball. It's ___ ball.", "o": ["it's", "its", "his"], "a": "its"}, {"t": "mc", "q": "My dad has a truck. It's ___ truck.", "o": ["his", "her", "our"], "a": "his"}]}, {"title": "Part 7 – Whose is it?", "instr": "Answer with the full sentence. Example: Whose snake is it? (Sam) → It's his snake.", "qs": [{"t": "tx", "q": "Whose dog is it? (Sara)", "a": ["It's her dog"]}, {"t": "tx", "q": "Whose truck is it? (Peter)", "a": ["It's his truck"]}, {"t": "tx", "q": "Whose robot is it? (my friends)", "a": ["It's their robot"]}, {"t": "tx", "q": "Whose umbrella is it? (me)", "a": ["It's my umbrella"]}, {"t": "tx", "q": "Whose yo-yo is it? (my brother)", "a": ["It's his yo-yo"]}, {"t": "tx", "q": "Whose watch is it? (my mom)", "a": ["It's her watch"]}]}, {"title": "Part 8 – What does it look like?", "instr": "Choose the correct word.", "qs": [{"t": "mc", "q": "🐘 elephant →  It has a ___ nose.", "o": ["big", "small", "short"], "a": "big"}, {"t": "mc", "q": "🐰 rabbit →  It has ___ ears.", "o": ["short", "long", "small"], "a": "long"}, {"t": "mc", "q": "🐊 crocodile →  It has a big ___.", "o": ["mouth", "hair", "ears"], "a": "mouth"}, {"t": "mc", "q": "🦒 giraffe →  It has ___ legs.", "o": ["short", "small", "long"], "a": "long"}, {"t": "mc", "q": "🐭 mouse →  It has a ___ nose.", "o": ["big", "small", "long"], "a": "small"}, {"t": "mc", "q": "🦉 owl →  It has big ___.", "o": ["eyes", "legs", "hair"], "a": "eyes"}]}, {"title": "Part 9 – Describe it", "instr": "Write a full sentence. Example: (big / ears) → It has big ears.", "qs": [{"t": "tx", "q": "What does it look like? (big / eyes)", "a": ["It has big eyes"]}, {"t": "tx", "q": "What does it look like? (short / legs)", "a": ["It has short legs"]}, {"t": "tx", "q": "What does it look like? (long / hair)", "a": ["It has long hair"]}, {"t": "tx", "q": "What does it look like? (a / small / nose)", "a": ["It has a small nose"]}, {"t": "tx", "q": "What do they look like? (long / legs)", "a": ["They have long legs"]}, {"t": "tx", "q": "What does it look like? (a / big / mouth)", "a": ["It has a big mouth"]}]}, {"title": "Part 10 – Find the mistake", "instr": "Each sentence has ONE mistake. Write the correct sentence.", "qs": [{"t": "tx", "q": "Do she have a kite?", "a": ["Does she have a kite"]}, {"t": "tx", "q": "Does they have bikes?", "a": ["Do they have bikes"]}, {"t": "tx", "q": "Yes, he do.", "a": ["Yes, he does"]}, {"t": "tx", "q": "No, they doesn't.", "a": ["No, they don't"]}, {"t": "tx", "q": "It's she doll.", "a": ["It's her doll"]}, {"t": "tx", "q": "It's him robot.", "a": ["It's his robot"]}, {"t": "tx", "q": "How does it look like?", "a": ["What does it look like"]}, {"t": "tx", "q": "It has a nose big.", "a": ["It has a big nose"]}]}, {"title": "Part 11 – Put the words in order", "instr": "Write the sentence in the correct order.", "qs": [{"t": "tx", "q": "have / does / a kite / she / ?", "a": ["Does she have a kite"]}, {"t": "tx", "q": "they / skateboards / have / do / ?", "a": ["Do they have skateboards"]}, {"t": "tx", "q": "snake / is / whose / it / ?", "a": ["Whose snake is it"]}, {"t": "tx", "q": "her / it's / doll", "a": ["It's her doll"]}, {"t": "tx", "q": "look / does / like / what / it / ?", "a": ["What does it look like"]}, {"t": "tx", "q": "long / it / ears / has", "a": ["It has long ears"]}]}, {"title": "Part 12 – Read and answer", "instr": "📖 Read the text: \"This is Lucy. She has a dog. Its name is Max. What does Max look like? It has long ears and short legs. Lucy's brother Sam has a kite. It's his kite. Lucy and Sam don't have a skateboard. Their friend Ben has a skateboard and inline skates.\"", "qs": [{"t": "mc", "q": "Lucy has a dog.", "o": ["True", "False"], "a": "True"}, {"t": "mc", "q": "Max has short ears.", "o": ["True", "False"], "a": "False"}, {"t": "mc", "q": "Max has short legs.", "o": ["True", "False"], "a": "True"}, {"t": "mc", "q": "The kite is Lucy's kite.", "o": ["True", "False"], "a": "False"}, {"t": "mc", "q": "Lucy and Sam have a skateboard.", "o": ["True", "False"], "a": "False"}, {"t": "mc", "q": "Ben has inline skates.", "o": ["True", "False"], "a": "True"}, {"t": "tx", "q": "Does Sam have a kite? (Write the short answer.)", "a": ["Yes, he does"]}, {"t": "tx", "q": "Do Lucy and Sam have a skateboard? (Write the short answer.)", "a": ["No, they don't"]}]}];
+const exam = document.getElementById('exam');
+let n = 0, finished = false;
+const items = [];
+
+function norm(s){
+  return s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.,!?]/g,' ')
+    .replace(/\bdon't\b/g,'do not').replace(/\bdoesn't\b/g,'does not').replace(/\bit's\b/g,'it is')
+    .replace(/\s+/g,' ').trim();
+}
+function isEmojiOnly(s){ return !/[a-z]/i.test(s); }
+
+DATA.forEach((sec,si)=>{
+  const d = document.createElement('section'); d.className='section';
+  d.innerHTML = `<h2>${sec.title}</h2><div class="instr">${sec.instr}</div>`;
+  sec.qs.forEach((q,qi)=>{
+    n++;
+    const id = `q${n}`;
+    const el = document.createElement('div'); el.className='q';
+    let body = `<div class="qt ${isEmojiOnly(q.q)?'big':''}">${q.q}</div>`;
+    if(q.t==='mc'){
+      body += '<div class="opts">' + q.o.map(o=>`<label><input type="radio" name="${id}" value="${o}">${o}</label>`).join('') + '</div>';
+    } else {
+      body += `<input class="txt" id="${id}" autocomplete="off" spellcheck="false" placeholder="Write your answer…">`;
+    }
+    body += '<div class="fb"></div>';
+    el.innerHTML = `<div class="num">${n}</div><div>${body}</div>`;
+    d.appendChild(el);
+    items.push({q, el, id, sec: si});
+  });
+  exam.appendChild(d);
+});
+
+function getAns(it){
+  if(it.q.t==='mc'){ const c = it.el.querySelector('input:checked'); return c?c.value:''; }
+  return document.getElementById(it.id).value;
+}
+function updateProg(){
+  const a = items.filter(it=>getAns(it).trim()!=='').length;
+  document.getElementById('prog').textContent = `${a} / ${items.length} answered`;
+}
+exam.addEventListener('input', updateProg); exam.addEventListener('change', updateProg);
+
+// Timer
+let secs = 60*60;
+const tEl = document.getElementById('timer');
+const timer = setInterval(()=>{
+  if(finished) return clearInterval(timer);
+  secs--; const m = Math.floor(secs/60), s = secs%60;
+  tEl.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if(secs<=300) tEl.classList.add('low');
+  if(secs<=0){ clearInterval(timer); grade(true); }
+},1000);
+
+let summary = '';
+function grade(auto){
+  if(finished) return;
+  if(!auto){
+    const empty = items.filter(it=>getAns(it).trim()==='').length;
+    if(!document.getElementById('name').value.trim()){ alertBox('Please write your name first! ✏️'); return; }
+    if(empty>0 && !confirmBox(`You have ${empty} empty answers. Finish anyway?`)) return;
+  }
+  finished = true;
+  let score = 0; const per = DATA.map(()=>[0,0]); const answers = [];
+  items.forEach(it=>{
+    const a = getAns(it); let ok;
+    if(it.q.t==='mc') ok = a===it.q.a;
+    else ok = it.q.a.some(x=>norm(x)===norm(a));
+    per[it.sec][1]++; if(ok){score++; per[it.sec][0]++;}
+    answers.push({a: a.trim(), ok});
+    it.el.classList.add(ok?'ok':'bad');
+    const a0 = it.q.a[0]; const right = it.q.t==='mc' ? it.q.a : (a0.split(' ').length>2 || /^(yes|no),/i.test(a0) ? a0 + (/^(do|does|what|whose) /i.test(a0)?'?':'.') : a0);
+    it.el.querySelector('.fb').textContent = ok ? '⭐ Correct!' : `✗ Correct answer: ${right}`;
+    it.el.querySelectorAll('input').forEach(i=>i.disabled=true);
+  });
+  const total = items.length, pct = Math.round(score*100/total);
+  const name = document.getElementById('name').value.trim() || '(no name)';
+  const msg = pct>=90?'🏆 Excellent!':pct>=70?'🌟 Very good!':pct>=50?'👍 Good job, keep practicing!':'💪 Keep practicing!';
+  const rows = DATA.map((s,i)=>`<tr><td>${s.title}</td><td><b>${per[i][0]} / ${per[i][1]}</b></td></tr>`).join('');
+  const r = document.getElementById('result');
+  r.innerHTML = `<div>${name}</div><div class="score">${score} / ${total}</div><div style="font-size:1.3rem;font-weight:800">${pct}% · ${msg}</div><table>${rows}</table>`;
+  r.style.display='block'; window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('check').style.display='none';
+  document.getElementById('copy').style.display='inline-block';
+  const used = 3600-Math.max(secs,0);
+  summary = `English Test L15-19\nName: ${name}\nScore: ${score}/${total} (${pct}%)\nTime: ${Math.floor(used/60)} min\n` +
+    DATA.map((s,i)=>`${s.title}: ${per[i][0]}/${per[i][1]}`).join('\n');
+  sendResults({name, score, total, pct, minutes: Math.round(used/60),
+    parts: per.map(p=>`${p[0]}/${p[1]}`), answers, auto: !!auto});
+}
+
+function sendResults(payload){
+  const st = document.createElement('div');
+  st.style.cssText = 'margin-top:12px;font-weight:800;font-size:1.1rem';
+  document.getElementById('result').appendChild(st);
+  if(!SCRIPT_URL || SCRIPT_URL.indexOf('/exec') === -1){
+    st.style.color = '#e5484d';
+    st.textContent = '⚠️ The test is not connected to the teacher\'s sheet. Click "Copy my results" and send them to your teacher.';
+    return;
+  }
+  st.textContent = '⏳ Sending your answers to your teacher…';
+  const send = (n)=> fetch(SCRIPT_URL, {method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)})
+    .then(()=>{ st.style.color = '#22a06b'; st.textContent = '✅ Your answers were sent to your teacher!'; })
+    .catch(()=>{ if(n>0) return setTimeout(()=>send(n-1), 2000);
+      st.style.color = '#e5484d';
+      st.textContent = '⚠️ Could not send. Click "Copy my results" and send them to your teacher.'; });
+  send(2);
+}
+// simple in-page dialogs (no browser pop-ups)
+function alertBox(t){ const d=document.createElement('div'); d.textContent=t;
+  Object.assign(d.style,{position:'fixed',top:'70px',left:'50%',transform:'translateX(-50%)',background:'#e5484d',color:'#fff',padding:'12px 20px',borderRadius:'12px',fontWeight:'800',zIndex:9});
+  document.body.appendChild(d); setTimeout(()=>d.remove(),2500); document.getElementById('name').focus(); }
+let confirmed=false;
+function confirmBox(t){ if(confirmed) return true; alertBox(t+' Click again to finish.'); confirmed=true; setTimeout(()=>confirmed=false,5000); return false; }
+
+document.getElementById('check').onclick = ()=>grade(false);
+document.getElementById('copy').onclick = ()=>{
+  navigator.clipboard.writeText(summary).then(()=>{ document.getElementById('copy').textContent='✅ Copied! Paste it in the chat'; });
+};
+</script>
+</body>
+</html>
