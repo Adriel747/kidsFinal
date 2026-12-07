@@ -62,12 +62,11 @@ button:active{transform:translateY(3px);box-shadow:none}
 <header>
  <h1>🏖️ English Test – Lessons 15 to 19</h1>
  <p>Do / Does…have? · Whose? · my / his / her / their · What does it look like?</p>
- <p>⏰ 60 minutes · 84 questions</p>
+ <p>📝 84 questions · Take your time!</p>
 </header>
 <div class="bar">
  <input id="name" placeholder="✏️ Write your name here">
  <span class="prog" id="prog">0 / 84 answered</span>
- <span class="timer" id="timer">60:00</span>
 </div>
 <main>
  <div id="result"></div>
@@ -127,16 +126,8 @@ function updateProg(){
 }
 exam.addEventListener('input', updateProg); exam.addEventListener('change', updateProg);
 
-// Timer
-let secs = 60*60;
-const tEl = document.getElementById('timer');
-const timer = setInterval(()=>{
-  if(finished) return clearInterval(timer);
-  secs--; const m = Math.floor(secs/60), s = secs%60;
-  tEl.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-  if(secs<=300) tEl.classList.add('low');
-  if(secs<=0){ clearInterval(timer); grade(true); }
-},1000);
+// Elapsed time (no limit) – only used to report minutes to the teacher
+const startTime = Date.now();
 
 let summary = '';
 function grade(auto){
@@ -168,7 +159,7 @@ function grade(auto){
   r.style.display='block'; window.scrollTo({top:0,behavior:'smooth'});
   document.getElementById('check').style.display='none';
   document.getElementById('copy').style.display='inline-block';
-  const used = 3600-Math.max(secs,0);
+  const used = Math.round((Date.now()-startTime)/1000);
   summary = `English Test L15-19\nName: ${name}\nScore: ${score}/${total} (${pct}%)\nTime: ${Math.floor(used/60)} min\n` +
     DATA.map((s,i)=>`${s.title}: ${per[i][0]}/${per[i][1]}`).join('\n');
   sendResults({name, score, total, pct, minutes: Math.round(used/60),
@@ -179,13 +170,15 @@ function sendResults(payload){
   const st = document.createElement('div');
   st.style.cssText = 'margin-top:12px;font-weight:800;font-size:1.1rem';
   document.getElementById('result').appendChild(st);
-  if(!SCRIPT_URL || SCRIPT_URL.indexOf('/exec') === -1){
+  const m = String(SCRIPT_URL).match(/https:\/\/script\.google\.com\/[^\s"'<>]+?\/exec/);
+  const url = m ? m[0] : '';
+  if(!url){
     st.style.color = '#e5484d';
     st.textContent = '⚠️ The test is not connected to the teacher\'s sheet. Click "Copy my results" and send them to your teacher.';
     return;
   }
   st.textContent = '⏳ Sending your answers to your teacher…';
-  const send = (n)=> fetch(SCRIPT_URL, {method:'POST', mode:'no-cors',
+  const send = (n)=> fetch(url, {method:'POST', mode:'no-cors',
       headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)})
     .then(()=>{ st.style.color = '#22a06b'; st.textContent = '✅ Your answers were sent to your teacher!'; })
     .catch(()=>{ if(n>0) return setTimeout(()=>send(n-1), 2000);
